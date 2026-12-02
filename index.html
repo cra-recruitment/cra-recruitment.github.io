@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rekrutmen — PT Cengkareng Rezeki Abadi</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#d9dee8; --bg:#f4f6fa; --card:#fff; --brand:#c8102e; --brand-d:#a00d25; --ok:#1f7a4d; --bad:#b42318; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin:0; font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--brand); color:#fff; padding:14px 16px; }
+  header b { display:block; font-size:15px; letter-spacing:.2px; }
+  header span { font-size:13px; opacity:.9; }
+  main { max-width:640px; margin:0 auto; padding:16px 14px 48px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 16px; margin-bottom:14px; }
+  h1 { font-size:20px; line-height:1.3; margin:0 0 10px; }
+  .intro p { margin:0 0 10px; }
+  .intro p:last-child { margin-bottom:0; }
+  label.t, .qt { display:block; font-weight:600; margin:0 0 6px; }
+  .req { color:var(--bad); }
+  .hint { color:var(--muted); font-size:13px; margin:-2px 0 6px; }
+  .f { margin-bottom:18px; }
+  .f:last-child { margin-bottom:0; }
+  input[type=text], input[type=tel], input[type=date], input[type=month], select, textarea { width:100%; font:inherit; padding:11px 12px; border:1px solid #b9c1d0; border-radius:8px; background:#fff; color:var(--ink); }
+  textarea { min-height:110px; resize:vertical; }
+  textarea.rkt { min-height:64px; }
+  .rk { border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:12px; background:#fafbfd; }
+  .rk h3 { font-size:15px; margin:0 0 10px; }
+  .rk .bar { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .rk .sm { margin-bottom:10px; } .rk .sm label { display:block; font-size:14px; font-weight:600; margin-bottom:4px; }
+  @media (max-width:480px) { .rk .bar { grid-template-columns:1fr; } }
+  button.tambah { font:inherit; font-weight:600; border:1px dashed var(--brand); border-radius:8px; padding:9px 14px; background:#fff; color:var(--brand); cursor:pointer; }
+  input:focus, select:focus, textarea:focus, button:focus-visible { outline:3px solid #f2b6c0; border-color:var(--brand); }
+  .opt { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1px solid var(--line); border-radius:8px; margin-bottom:8px; cursor:pointer; background:#fff; }
+  .opt input { margin-top:4px; width:18px; height:18px; flex:none; }
+  .opt:has(input:checked) { border-color:var(--brand); background:#fff5f6; }
+  .cnt { text-align:right; color:var(--muted); font-size:12px; }
+  .file { border:2px dashed #b9c1d0; border-radius:10px; padding:14px; background:#fafbfd; }
+  .file input { width:100%; }
+  .file .nm { margin-top:8px; font-size:14px; color:var(--ok); word-break:break-all; }
+  .consent { display:flex; gap:10px; align-items:flex-start; font-size:14px; color:var(--muted); }
+  .consent input { margin-top:4px; width:18px; height:18px; flex:none; }
+  button.kirim { width:100%; font:inherit; font-weight:700; font-size:17px; padding:14px; border:0; border-radius:10px; background:var(--brand); color:#fff; cursor:pointer; }
+  button.kirim:hover { background:var(--brand-d); }
+  button.kirim[disabled] { background:#c9a0a8; cursor:wait; }
+  .err { background:#fef3f2; border:1px solid #fecdca; color:var(--bad); border-radius:8px; padding:12px; margin-bottom:14px; font-size:15px; }
+  .inv { border-color:var(--bad) !important; }
+  .pesan { text-align:center; padding:28px 16px; }
+  .pesan h1 { margin-bottom:8px; }
+  .ico { font-size:40px; line-height:1; margin-bottom:10px; }
+  .jebakan { position:absolute; left:-10000px; top:auto; width:1px; height:1px; overflow:hidden; }
+  .pos { display:flex; gap:12px; align-items:center; justify-content:space-between; padding:14px 16px; border:1px solid var(--line); border-radius:10px; background:#fff; margin-bottom:10px; }
+  .pos b { font-size:17px; }
+  .pos button, button.balik { font:inherit; font-weight:600; border:0; border-radius:8px; padding:10px 16px; background:var(--brand); color:#fff; cursor:pointer; flex:none; }
+  button.balik { background:none; color:var(--brand); padding:4px 0; margin:0 0 10px; }
+  .prog { display:none; margin-top:10px; font-size:14px; color:var(--muted); text-align:center; }
+  noscript { display:block; padding:16px; }
+</style>
+</head>
+<body>
+<header><b>PT Cengkareng Rezeki Abadi</b><span>Honda Cengkareng · Rekrutmen</span></header>
+<main id="app"><div class="card pesan"><div class="ico" aria-hidden="true">⏳</div><p>Memuat…</p></div></main>
+<noscript>Halaman ini membutuhkan JavaScript. Aktifkan JavaScript di browser Anda, lalu muat ulang.</noscript>
+
+<script>
+var TOKEN = (function () { var m = /[?&]l=([a-f0-9]{20})(?:&|$)/.exec(location.search); return m ? m[1] : ''; })();   // hanya hex 20 karakter
+var app = document.getElementById('app');
+var FORM = null, CV = null, KIRIM = false, DARI_DAFTAR = false;
+
+function el(tag, attrs, kids) {
+  var e = document.createElement(tag);
+  Object.keys(attrs || {}).forEach(function (k) {
+    if (k === 'class') e.className = attrs[k]; else if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]);
+  });
+  (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+  return e;
+}
+function pesan(ikon, judul, teks) {
+  app.innerHTML = '';
+  app.appendChild(el('div', { 'class': 'card pesan' }, [el('div', { 'class': 'ico', 'aria-hidden': 'true', text: ikon }), el('h1', { text: judul }), el('p', { text: teks })]));
+  window.scrollTo(0, 0);
+}
+var API_URL = "https://script.google.com/macros/s/AKfycbzYECLHTt29Q6Gg_y-W2mHCruBSQqxi7ZVvV5F6p2UgD9Udbjh9UvD70WQW9HMjCJ90HA/exec";
+function panggil(fn, args, ok, gagal, ulang) {
+  var putus = 'Tidak bisa terhubung ke server. Periksa sinyal internet Anda, lalu coba lagi.';
+  var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  var waktu = setTimeout(function () { if (ctl) ctl.abort(); }, 180000);
+  // credentials 'omit' + text/plain: tanpa cookie Google (anti galat multi-akun) dan tanpa preflight CORS.
+  fetch(API_URL, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }), signal: ctl ? ctl.signal : undefined })
+    .then(function (r) { return r.json(); })
+    .then(function (res) { clearTimeout(waktu); if (res && res.ok) ok(res.data); else gagal((res && res.error) || 'Terjadi gangguan. Coba lagi.'); },
+          function () {
+            clearTimeout(waktu);
+            // Pembacaan data aman diulang satu kali; pengiriman lamaran tidak diulang otomatis agar tidak ganda.
+            if (!ulang && fn !== 'pubKirim') setTimeout(function () { panggil(fn, args, ok, gagal, true); }, 800); else gagal(putus);
+          });
+}
+
+
+if (!TOKEN) {
+  tampilDaftar();
+} else {
+  panggil('pubForm', [TOKEN], tampilForm, function (m) { pesan('⚠️', 'Formulir belum bisa dibuka', m); });
+}
+
+// Halaman depan: pelamar memilih posisi yang sedang dibuka.
+function tampilDaftar() {
+  FORM = null; CV = null; KIRIM = false; TOKEN = ''; DARI_DAFTAR = false;
+  app.innerHTML = '<div class="card pesan"><div class="ico" aria-hidden="true">⏳</div><p>Memuat posisi yang dibuka…</p></div>';
+  panggil('pubDaftar', [], function (daftar) {
+    app.innerHTML = '';
+    var kartu = el('div', { 'class': 'card' }, [el('h1', { text: 'Lowongan yang sedang dibuka' }), el('p', { 'class': 'hint', text: 'Pilih posisi yang ingin Anda lamar. Anda akan diminta menjawab beberapa pertanyaan, lalu mengunggah CV.' })]);
+    if (!daftar.length) kartu.appendChild(el('p', { text: 'Saat ini belum ada lowongan yang dibuka. Terima kasih atas minat Anda bergabung dengan PT Cengkareng Rezeki Abadi.' }));
+    daftar.forEach(function (d) {
+      var b = el('button', { type: 'button', text: 'Lamar', 'aria-label': 'Lamar posisi ' + d.posisi });
+      b.addEventListener('click', function () { pilihPosisi(d.token); });
+      kartu.appendChild(el('div', { 'class': 'pos' }, [el('b', { text: d.posisi }), b]));
+    });
+    app.appendChild(kartu);
+  }, function (m) { pesan('⚠️', 'Halaman belum bisa dibuka', m); });
+}
+function pilihPosisi(token) {
+  TOKEN = token; DARI_DAFTAR = true; FORM = null; CV = null; KIRIM = false;
+  app.innerHTML = '<div class="card pesan"><div class="ico" aria-hidden="true">⏳</div><p>Memuat formulir…</p></div>';
+  panggil('pubForm', [TOKEN], tampilForm, function (m) { pesan('⚠️', 'Formulir belum bisa dibuka', m); });
+}
+
+function tampilForm(d) {
+  FORM = d;
+  if (!d.buka) { pesan('🔒', 'Lowongan ditutup', d.pesan || 'Lowongan ini sudah ditutup. Terima kasih atas minat Anda.'); return; }
+  app.innerHTML = '';
+  if (DARI_DAFTAR) { var kb = el('button', { type: 'button', 'class': 'balik', text: '‹ Kembali ke daftar posisi' }); kb.addEventListener('click', tampilDaftar); app.appendChild(kb); }
+  var intro = el('div', { 'class': 'card intro' }, [el('h1', { text: 'Lamaran: ' + d.posisi })]);
+  String(d.teks || '').split(/\n+/).forEach(function (p) { if (p.trim()) intro.appendChild(el('p', { text: p.trim() })); });
+  app.appendChild(intro);
+
+  var form = el('form', { id: 'frm', novalidate: 'novalidate', autocomplete: 'on' });
+  var galat = el('div', { 'class': 'err', role: 'alert', id: 'galat', style: 'display:none' });
+  form.appendChild(galat);
+
+  // Data diri
+  var diri = el('div', { 'class': 'card' });
+  diri.appendChild(kolom('Nama lengkap', true, 'Sesuai KTP', el('input', { type: 'text', id: 'nama', maxlength: '80', autocomplete: 'name' })));
+  var hariIni = new Date(), maks = hariIni.getFullYear() + '-' + ('0' + (hariIni.getMonth() + 1)).slice(-2) + '-' + ('0' + hariIni.getDate()).slice(-2);
+  diri.appendChild(kolom('Tanggal lahir', true, '', el('input', { type: 'date', id: 'lahir', min: '1940-01-01', max: maks, autocomplete: 'bday' })));
+  diri.appendChild(kolom('Nomor WhatsApp aktif', true, 'Contoh: 081234567890. Kami menghubungi lewat nomor ini.', el('input', { type: 'tel', id: 'wa', inputmode: 'tel', maxlength: '20', autocomplete: 'tel' })));
+  form.appendChild(diri);
+
+  // Pertanyaan
+  var kart = el('div', { 'class': 'card' });
+  d.pertanyaan.forEach(function (q, i) { kart.appendChild(pertanyaan(q, i)); });
+  if (d.pertanyaan.length) form.appendChild(kart);
+
+  // CV
+  var cv = el('div', { 'class': 'card' });
+  var fin = el('input', { type: 'file', id: 'cv', accept: 'application/pdf,.pdf' });
+  var nm = el('div', { 'class': 'nm', id: 'cvNama' });
+  fin.addEventListener('change', pilihCv);
+  cv.appendChild(kolom('Unggah CV', true, 'Format PDF, maksimal ' + d.maksMB + ' MB.', el('div', { 'class': 'file' }, [fin, nm])));
+  form.appendChild(cv);
+
+  // Persetujuan + jebakan robot + kirim
+  var akhir = el('div', { 'class': 'card' });
+  var cb = el('input', { type: 'checkbox', id: 'setuju' });
+  akhir.appendChild(el('label', { 'class': 'consent' }, [cb, el('span', { text: 'Saya menyatakan bahwa data yang saya isi benar, dan menyetujui PT Cengkareng Rezeki Abadi memproses data pribadi saya untuk keperluan seleksi karyawan.' })]));
+  var jb = el('div', { 'class': 'jebakan', 'aria-hidden': 'true' }, [el('label', { 'for': 'web', text: 'Jangan diisi' }), el('input', { type: 'text', id: 'web', name: 'web', tabindex: '-1', autocomplete: 'off' })]);
+  akhir.appendChild(jb);
+  var btn = el('button', { type: 'submit', 'class': 'kirim', id: 'btn', text: 'Kirim Lamaran' });
+  akhir.appendChild(el('div', { style: 'margin-top:16px' }, [btn]));
+  akhir.appendChild(el('div', { 'class': 'prog', id: 'prog', text: 'Mengirim… mohon jangan tutup halaman ini.' }));
+  form.appendChild(akhir);
+
+  form.addEventListener('submit', function (ev) { ev.preventDefault(); kirim(); });
+  app.appendChild(form);
+}
+
+function kolom(judul, wajib, petunjuk, input) {
+  var w = el('div', { 'class': 'f' });
+  var l = el('div', { 'class': 'qt' }, [judul, wajib ? el('span', { 'class': 'req', text: ' *' }) : null]);
+  var tl = input.id ? el('label', { 'class': 't', 'for': input.id }, [judul, wajib ? el('span', { 'class': 'req', text: ' *' }) : null]) : l;
+  w.appendChild(tl);
+  if (petunjuk) w.appendChild(el('div', { 'class': 'hint', text: petunjuk }));
+  w.appendChild(input);
+  return w;
+}
+
+function pertanyaan(q, i) {
+  var w = el('div', { 'class': 'f', 'data-q': q.id });
+  w.appendChild(el('div', { 'class': 'qt' }, [(i + 1) + '. ' + q.pertanyaan, q.wajib === false || String(q.wajib).toLowerCase() === 'tidak' ? null : el('span', { 'class': 'req', text: ' *' })]));
+  var j = q.jenis, kotak;
+  if (j === 'Teks singkat') {
+    kotak = el('input', { type: 'text', maxlength: '200', 'data-in': '1' });
+  } else if (j === 'Teks panjang') {
+    var ta = el('textarea', { maxlength: '2000', 'data-in': '1' }), c = el('div', { 'class': 'cnt', text: '0/2000' });
+    ta.addEventListener('input', function () { c.textContent = ta.value.length + '/2000'; });
+    kotak = el('div', {}, [ta, c]);
+  } else if (j === 'Angka') {
+    kotak = el('input', { type: 'text', inputmode: 'decimal', maxlength: '20', 'data-in': '1' });
+  } else if (j === 'Tanggal') {
+    kotak = el('input', { type: 'date', 'data-in': '1' });
+  } else if (j === 'Ya/Tidak' || j === 'Pilihan tunggal' || j === 'Pilihan ganda') {
+    var daftar = j === 'Ya/Tidak' ? ['Ya', 'Tidak'] : q.opsi, ganda = j === 'Pilihan ganda', nama = 'q' + i;
+    kotak = el('div', {});
+    daftar.forEach(function (o) {
+      var inp = el('input', { type: ganda ? 'checkbox' : 'radio', name: nama, value: o, 'data-in': '1' });
+      kotak.appendChild(el('label', { 'class': 'opt' }, [inp, el('span', { text: o })]));
+    });
+  } else if (j === 'Riwayat Kerja') {
+    kotak = riwayatKerja();
+  } else {
+    kotak = el('div', { 'class': 'hint', text: '(Jenis pertanyaan tidak didukung)' });
+  }
+  w.appendChild(kotak);
+  return w;
+}
+
+// Riwayat kerja: sampai 3 pekerjaan. Blok 1 selalu tampil, blok 2 dan 3 dibuka dengan tombol. Hanya tim HR yang melihat gaji.
+var RK_ALASAN = [['', 'Pilih…'], ['A', 'Pilihan saya sendiri'], ['B', 'Keputusan bersama'], ['C', 'Diberhentikan perusahaan'], ['N', 'Masih bekerja di sana'], ['D', 'Lainnya']];
+var RK_NILAI = [['', 'Tidak bisa saya perkirakan'], ['5', '5 – Sangat Baik'], ['4', '4 – Baik Sekali'], ['3', '3 – Baik'], ['2', '2 – Cukup'], ['1', '1 – Kurang']];
+function rkIsi(nama, label, input, hint) {
+  var w = el('div', { 'class': 'sm' }, [el('label', { text: label }), input]);
+  if (hint) w.appendChild(el('div', { 'class': 'hint', text: hint }));
+  input.setAttribute('data-rk', nama); return w;
+}
+function rkSelect(daftar) { return el('select', {}, daftar.map(function (d) { return el('option', { value: d[0], text: d[1] }); })); }
+function riwayatKerja() {
+  var judul = ['Pekerjaan terakhir (atau yang sedang dijalani)', 'Pekerjaan sebelumnya', 'Pekerjaan sebelum itu'];
+  var box = el('div', { 'data-rkbox': '1' }), tambah = el('button', { type: 'button', 'class': 'tambah', text: '+ Tambah pekerjaan sebelumnya' }), tampil = 1;
+  box.appendChild(el('div', { 'class': 'hint', text: 'Isi gaji dalam rupiah per bulan, angka saja. Contoh: 4500000. Data gaji hanya dilihat tim HR.' }));
+  for (var i = 0; i < 3; i++) (function (i) {
+    var b = el('div', { 'class': 'rk', 'data-rkb': String(i) });
+    if (i > 0) b.style.display = 'none';
+    b.appendChild(el('h3', { text: (i + 1) + '. ' + judul[i] }));
+    var alasan = rkSelect(RK_ALASAN), selesai = el('input', { type: 'month' });
+    alasan.addEventListener('change', function () { var n = alasan.value === 'N'; selesai.disabled = n; if (n) selesai.value = ''; });
+    b.appendChild(rkIsi('perusahaan', 'Nama perusahaan', el('input', { type: 'text', maxlength: '80' })));
+    b.appendChild(rkIsi('jabatan', 'Posisi / jabatan', el('input', { type: 'text', maxlength: '80' })));
+    b.appendChild(rkIsi('atasan', 'Nama dan jabatan atasan langsung', el('input', { type: 'text', maxlength: '120' }), 'Tulis juga nomor yang bisa dihubungi bila ada. Contoh: Ibu Rina, Supervisor, 081234567890.'));
+    b.appendChild(el('div', { 'class': 'bar' }, [rkIsi('mulai', 'Mulai (bulan dan tahun)', el('input', { type: 'month' })), rkIsi('selesai', 'Selesai (bulan dan tahun)', selesai, 'Kosongkan bila masih bekerja di sana.')]));
+    b.appendChild(rkIsi('alasan', 'Alasan keluar', alasan));
+    b.appendChild(rkIsi('penjelasan', 'Jelaskan singkat alasan keluar', el('textarea', { maxlength: '300', rows: '2', 'class': 'rkt' }), 'Wajib diisi bila memilih "Diberhentikan perusahaan" atau "Lainnya". Boleh dikosongkan untuk pilihan lain.'));
+    b.appendChild(el('div', { 'class': 'bar' }, [rkIsi('gajiAwal', 'Gaji awal (Rp per bulan)', el('input', { type: 'text', inputmode: 'numeric', maxlength: '14' })), rkIsi('gajiAkhir', 'Gaji terakhir (Rp per bulan)', el('input', { type: 'text', inputmode: 'numeric', maxlength: '14' }))]));
+    b.appendChild(rkIsi('nilai', 'Menurut Anda, bagaimana atasan di sana menilai kinerja Anda?', rkSelect(RK_NILAI), 'Perkiraan Anda saja. Tim kami mungkin menghubungi atasan tersebut.'));
+    b.appendChild(rkIsi('kekuatan', 'Menurut tebakan Anda, apa yang akan atasan tersebut sebut sebagai kekuatan Anda?', el('textarea', { maxlength: '300', rows: '2', 'class': 'rkt' }), 'Boleh dikosongkan. Tim kami mungkin mencocokkannya dengan atasan tersebut.'));
+    b.appendChild(rkIsi('kelemahan', 'Menurut tebakan Anda, apa yang akan atasan tersebut sebut sebagai kelemahan Anda?', el('textarea', { maxlength: '300', rows: '2', 'class': 'rkt' }), 'Jawab jujur; setiap orang punya kelemahan. Boleh dikosongkan.'));
+    box.appendChild(b);
+  })(i);
+  tambah.addEventListener('click', function () {
+    var blok = box.querySelectorAll('[data-rkb]'); if (tampil < 3) { blok[tampil].style.display = ''; tampil++; }
+    if (tampil >= 3) tambah.style.display = 'none';
+  });
+  box.appendChild(tambah);
+  return box;
+}
+function nilaiRiwayat(w) {
+  var out = [];
+  w.querySelectorAll('[data-rkb]').forEach(function (b) {
+    var o = {}, ada = false;
+    b.querySelectorAll('[data-rk]').forEach(function (x) { o[x.getAttribute('data-rk')] = x.value.trim(); if (x.value.trim()) ada = true; });
+    if (ada) out.push(o);
+  });
+  return out;
+}
+
+function nilaiPertanyaan(q) {
+  if (q.jenis === 'Riwayat Kerja') return nilaiRiwayat(document.querySelector('[data-q="' + q.id + '"]'));
+  var w = document.querySelector('[data-q="' + q.id + '"]'), ins = w.querySelectorAll('[data-in]');
+  if (q.jenis === 'Pilihan ganda') { var a = []; ins.forEach(function (x) { if (x.checked) a.push(x.value); }); return a; }
+  if (q.jenis === 'Ya/Tidak' || q.jenis === 'Pilihan tunggal') { var v = ''; ins.forEach(function (x) { if (x.checked) v = x.value; }); return v; }
+  return ins.length ? ins[0].value : '';
+}
+
+function pilihCv() {
+  var f = document.getElementById('cv').files[0], nm = document.getElementById('cvNama');
+  CV = null; nm.textContent = '';
+  if (!f) return;
+  if (!/\.pdf$/i.test(f.name)) { tampilGalat('CV harus berupa file PDF.'); document.getElementById('cv').value = ''; return; }
+  if (f.size > FORM.maksMB * 1024 * 1024) { tampilGalat('Ukuran CV ' + (f.size / 1048576).toFixed(1) + ' MB, melebihi batas ' + FORM.maksMB + ' MB. Perkecil ukuran PDF Anda.'); document.getElementById('cv').value = ''; return; }
+  sembunyiGalat();
+  nm.textContent = '✔ ' + f.name + ' (' + Math.max(1, Math.round(f.size / 1024)) + ' KB)';
+  var fr = new FileReader();
+  fr.onload = function () { var s = String(fr.result || ''), k = s.indexOf(','); CV = { nama: f.name, base64: k >= 0 ? s.slice(k + 1) : '' }; };
+  fr.onerror = function () { CV = null; nm.textContent = ''; tampilGalat('File CV tidak bisa dibaca. Coba pilih ulang.'); };
+  fr.readAsDataURL(f);
+}
+
+function tampilGalat(m, elemen) {
+  var g = document.getElementById('galat'); g.textContent = m; g.style.display = 'block';
+  document.querySelectorAll('.inv').forEach(function (x) { x.classList.remove('inv'); });
+  if (elemen) elemen.classList.add('inv');
+  g.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function sembunyiGalat() { var g = document.getElementById('galat'); if (g) g.style.display = 'none'; }
+
+function kirim() {
+  if (KIRIM) return;
+  var nama = document.getElementById('nama').value.trim(), lahir = document.getElementById('lahir').value, wa = document.getElementById('wa').value.trim();
+  if (nama.length < 3) return tampilGalat('Isi nama lengkap Anda.', document.getElementById('nama'));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(lahir)) return tampilGalat('Isi tanggal lahir Anda.', document.getElementById('lahir'));
+  if (wa.replace(/\D/g, '').length < 9) return tampilGalat('Isi nomor WhatsApp yang benar. Contoh: 081234567890', document.getElementById('wa'));
+  var jawaban = {};
+  for (var i = 0; i < FORM.pertanyaan.length; i++) {
+    var q = FORM.pertanyaan[i], v = nilaiPertanyaan(q), kosong = (Array.isArray(v) ? !v.length : !String(v).trim());
+    var wajib = !(q.wajib === false || String(q.wajib).toLowerCase() === 'tidak');
+    if (kosong && wajib) return tampilGalat('Pertanyaan nomor ' + (i + 1) + ' wajib diisi.', document.querySelector('[data-q="' + q.id + '"]'));
+    jawaban[q.id] = v;
+  }
+  if (!CV) return tampilGalat(document.getElementById('cv').files[0] ? 'CV sedang dibaca. Tunggu sebentar lalu tekan Kirim lagi.' : 'Unggah CV Anda (PDF).', document.getElementById('cv'));
+  if (!document.getElementById('setuju').checked) return tampilGalat('Centang pernyataan persetujuan terlebih dahulu.', document.getElementById('setuju'));
+  sembunyiGalat();
+  KIRIM = true;
+  var btn = document.getElementById('btn'); btn.disabled = true; btn.textContent = 'Mengirim…'; document.getElementById('prog').style.display = 'block';
+  var badan = { nama: nama, lahir: lahir, wa: wa, jawaban: jawaban, setuju: true, web: document.getElementById('web').value, mulai: FORM.mulai, cv: CV };
+  panggil('pubKirim', [TOKEN, badan], function () {
+    pesan('✅', 'Terima kasih', 'Lamaran Anda sudah kami terima. Tim HR akan menghubungi Anda lewat WhatsApp bila Anda lolos ke tahap seleksi berikutnya. Anda boleh menutup halaman ini.');
+    if (DARI_DAFTAR) { var lb = el('button', { type: 'button', 'class': 'balik', text: 'Lihat posisi lain' }); lb.addEventListener('click', tampilDaftar); app.querySelector('.pesan').appendChild(lb); }
+  }, function (m) {
+    KIRIM = false; btn.disabled = false; btn.textContent = 'Kirim Lamaran'; document.getElementById('prog').style.display = 'none';
+    tampilGalat(m);
+  });
+}
+</script>
+</body>
+</html>
