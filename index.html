@@ -83,6 +83,9 @@ function el(tag, attrs, kids) {
   (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
   return e;
 }
+// Teks buatan HR yang punya versi Inggris tersimpan: simpan di atribut data-en. Skrip bahasa (blok BAHASA di bawah) menukarnya saat EN dipilih.
+// Bila versi Inggris kosong, atribut tidak dipasang, jadi pelamar tetap melihat versi Indonesia.
+function dgEn(attrs, en) { var t = en === undefined || en === null ? '' : String(en).trim(); if (t) attrs['data-en'] = t; return attrs; }
 function pesan(ikon, judul, teks) {
   app.innerHTML = '';
   app.appendChild(el('div', { 'class': 'card pesan' }, [el('div', { 'class': 'ico', 'aria-hidden': 'true', text: ikon }), el('h1', { text: judul }), el('p', { text: teks })]));
@@ -120,9 +123,9 @@ function tampilDaftar() {
     var kartu = el('div', { 'class': 'card' }, [el('h1', { text: 'Lowongan yang sedang dibuka' }), el('p', { 'class': 'hint', text: 'Pilih posisi yang ingin Anda lamar. Anda akan diminta menjawab beberapa pertanyaan, lalu mengunggah CV.' })]);
     if (!daftar.length) kartu.appendChild(el('p', { text: 'Saat ini belum ada lowongan yang dibuka. Terima kasih atas minat Anda bergabung dengan PT Cengkareng Rezeki Abadi.' }));
     daftar.forEach(function (d) {
-      var b = el('button', { type: 'button', text: 'Lamar', 'aria-label': 'Lamar posisi ' + d.posisi });
+      var b = el('button', { type: 'button', text: 'Lamar', 'aria-label': 'Lamar posisi ' + d.posisi, 'data-en-aria': 'Apply for ' + (d.posisiEn || d.posisi) });
       b.addEventListener('click', function () { pilihPosisi(d.token); });
-      kartu.appendChild(el('div', { 'class': 'pos' }, [el('b', { text: d.posisi, 'data-notrans': '1' }), b]));
+      kartu.appendChild(el('div', { 'class': 'pos' }, [el('b', dgEn({ text: d.posisi, 'data-notrans': '1' }, d.posisiEn)), b]));
     });
     app.appendChild(kartu);
   }, function (m) { pesan('⚠️', 'Halaman belum bisa dibuka', m); });
@@ -138,8 +141,10 @@ function tampilForm(d) {
   if (!d.buka) { pesan('🔒', 'Lowongan ditutup', d.pesan || 'Lowongan ini sudah ditutup. Terima kasih atas minat Anda.'); return; }
   app.innerHTML = '';
   if (DARI_DAFTAR) { var kb = el('button', { type: 'button', 'class': 'balik', text: '‹ Kembali ke daftar posisi' }); kb.addEventListener('click', tampilDaftar); app.appendChild(kb); }
-  var intro = el('div', { 'class': 'card intro' }, [el('h1', {}, ['Lamaran: ', el('span', { text: d.posisi, 'data-notrans': '1' })])]);
-  String(d.teks || '').split(/\n+/).forEach(function (p) { if (p.trim()) intro.appendChild(el('p', { text: p.trim(), 'data-notrans': '1' })); });
+  var intro = el('div', { 'class': 'card intro' }, [el('h1', {}, ['Lamaran: ', el('span', dgEn({ text: d.posisi, 'data-notrans': '1' }, d.posisiEn))])]);
+  var par = String(d.teks || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(function (x) { return x; });
+  var parEn = Array.isArray(d.teksEn) && d.teksEn.length === par.length ? d.teksEn : [];     // Inggris dipakai hanya bila jumlah paragrafnya sama
+  par.forEach(function (p, i) { intro.appendChild(el('p', dgEn({ text: p, 'data-notrans': '1' }, parEn[i]))); });
   app.appendChild(intro);
 
   var form = el('form', { id: 'frm', novalidate: 'novalidate', autocomplete: 'on' });
@@ -194,7 +199,7 @@ function kolom(judul, wajib, petunjuk, input) {
 
 function pertanyaan(q, i) {
   var w = el('div', { 'class': 'f', 'data-q': q.id });
-  w.appendChild(el('div', { 'class': 'qt' }, [(i + 1) + '. ', el('span', { text: q.pertanyaan, 'data-notrans': '1' }), q.wajib === false || String(q.wajib).toLowerCase() === 'tidak' ? null : el('span', { 'class': 'req', text: ' *' })]));
+  w.appendChild(el('div', { 'class': 'qt' }, [(i + 1) + '. ', el('span', dgEn({ text: q.pertanyaan, 'data-notrans': '1' }, q.pertanyaanEn)), q.wajib === false || String(q.wajib).toLowerCase() === 'tidak' ? null : el('span', { 'class': 'req', text: ' *' })]));
   var j = q.jenis, kotak;
   if (j === 'Teks singkat') {
     kotak = el('input', { type: 'text', maxlength: '200', 'data-in': '1' });
@@ -208,10 +213,11 @@ function pertanyaan(q, i) {
     kotak = el('input', { type: 'date', 'data-in': '1' });
   } else if (j === 'Ya/Tidak' || j === 'Pilihan tunggal' || j === 'Pilihan ganda') {
     var daftar = j === 'Ya/Tidak' ? ['Ya', 'Tidak'] : q.opsi, ganda = j === 'Pilihan ganda', nama = 'q' + i;
+    var daftarEn = j !== 'Ya/Tidak' && Array.isArray(q.opsiEn) && q.opsiEn.length === daftar.length ? q.opsiEn : [];     // nilai yang dikirim tetap Indonesia
     kotak = el('div', {});
-    daftar.forEach(function (o) {
+    daftar.forEach(function (o, k) {
       var inp = el('input', { type: ganda ? 'checkbox' : 'radio', name: nama, value: o, 'data-in': '1' });
-      kotak.appendChild(el('label', { 'class': 'opt' }, [inp, j === 'Ya/Tidak' ? el('span', { text: o }) : el('span', { text: o, 'data-notrans': '1' })]));
+      kotak.appendChild(el('label', { 'class': 'opt' }, [inp, j === 'Ya/Tidak' ? el('span', { text: o }) : el('span', dgEn({ text: o, 'data-notrans': '1' }, daftarEn[k]))]));
     });
   } else if (j === 'Riwayat Kerja') {
     kotak = riwayatKerja();
@@ -331,8 +337,9 @@ function kirim() {
 <script>
 // ==== BAHASA-AWAL ====
 // Tombol ID/EN di pojok kanan atas. Hanya teks tetap halaman (judul, tombol, label isian, petunjuk, pesan galat/sukses)
-// yang berganti. Nama posisi, teks pembuka, pertanyaan, dan pilihan jawaban dari HR TIDAK diterjemahkan (ditandai data-notrans),
-// supaya semua pelamar menjawab pertanyaan yang sama persis. Nilai isian yang dikirim ke server tidak pernah berubah.
+// yang berganti lewat kamus. Nama posisi, teks pembuka, pertanyaan, dan pilihan jawaban dari HR TIDAK diterjemahkan di sini (ditandai data-notrans):
+// bila HR punya versi Inggris tersimpan, elemen itu membawa atribut data-en dan teksnya ditukar; bila tidak, tetap Indonesia.
+// Semua pelamar membaca kalimat Inggris yang sama persis. Nilai isian yang dikirim ke server tidak pernah berubah.
 // Skrip ini terpisah dari skrip utama: bila gagal, halaman tetap berbahasa Indonesia dan tombol tidak muncul.
 (function () {
   try {
@@ -489,7 +496,16 @@ function kirim() {
       return h === undefined ? s : m[1] + h + m[3];
     }
 
-    var aktif = 'id', asliT = new WeakMap(), asliA = new WeakMap(), judulId = document.title;
+    var aktif = 'id', asliT = new WeakMap(), asliA = new WeakMap(), asliH = new WeakMap(), judulId = document.title;
+    // Teks buatan HR yang punya versi Inggris tersimpan (atribut data-en): tukar isi elemen, simpan aslinya untuk dikembalikan.
+    function hrEn(e) {
+      var en = e.getAttribute('data-en'); if (!en) return;
+      var r = asliH.get(e);
+      if (r && e.textContent === r.en) return;
+      var id = e.textContent;
+      asliH.set(e, { id: id, en: en }); e.textContent = en;
+    }
+    function hrId(e) { var r = asliH.get(e); if (r && e.textContent === r.en) e.textContent = r.id; }
     function dikecualikan(n) {
       for (var e = n.nodeType === 1 ? n : n.parentNode; e && e.nodeType === 1; e = e.parentNode) {
         var t = e.tagName;
@@ -506,6 +522,7 @@ function kirim() {
       if (en !== id) { asliT.set(n, { id: id, en: en }); n.nodeValue = en; }
     }
     function atrEn(e) {
+      if (e.hasAttribute('data-en')) hrEn(e);
       if (dikecualikan(e)) return;
       var rec = asliA.get(e);
       for (var i = 0; i < ATR.length; i++) {
@@ -513,12 +530,13 @@ function kirim() {
         if (!e.hasAttribute(a)) continue;
         var v = e.getAttribute(a);
         if (rec && rec[a] && rec[a].en === v) continue;
-        var en = tr(v);
+        var en = a === 'aria-label' && e.hasAttribute('data-en-aria') ? e.getAttribute('data-en-aria') : tr(v);
         if (en !== v) { rec = rec || {}; rec[a] = { id: v, en: en }; asliA.set(e, rec); e.setAttribute(a, en); }
       }
     }
     function teksId(n) { var r = asliT.get(n); if (r && n.nodeValue === r.en) n.nodeValue = r.id; }
     function atrId(e) {
+      if (e.hasAttribute('data-en')) hrId(e);
       var rec = asliA.get(e); if (!rec) return;
       for (var i = 0; i < ATR.length; i++) { var x = rec[ATR[i]]; if (x && e.getAttribute(ATR[i]) === x.en) e.setAttribute(ATR[i], x.id); }
     }
