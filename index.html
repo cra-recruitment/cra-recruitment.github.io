@@ -324,7 +324,7 @@ function kirim() {
   sembunyiGalat();
   KIRIM = true;
   var btn = document.getElementById('btn'); btn.disabled = true; btn.textContent = 'Mengirim…'; document.getElementById('prog').style.display = 'block';
-  var badan = { nama: nama, lahir: lahir, wa: wa, jawaban: jawaban, setuju: true, web: document.getElementById('web').value, mulai: FORM.mulai, cv: CV };
+  var badan = { nama: nama, lahir: lahir, wa: wa, jawaban: jawaban, setuju: true, web: document.getElementById('web').value, mulai: FORM.mulai, cv: CV, bahasa: document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'id' };
   panggil('pubKirim', [TOKEN, badan], function () {
     pesan('✅', 'Terima kasih', 'Lamaran Anda sudah kami terima. Tim HR akan menghubungi Anda lewat WhatsApp bila Anda lolos ke tahap seleksi berikutnya. Anda boleh menutup halaman ini.');
     if (DARI_DAFTAR) { var lb = el('button', { type: 'button', 'class': 'balik', text: 'Lihat posisi lain' }); lb.addEventListener('click', tampilDaftar); app.querySelector('.pesan').appendChild(lb); }
