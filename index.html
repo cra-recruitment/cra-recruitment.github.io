@@ -10,9 +10,15 @@
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin:0; font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink); background:var(--bg); }
-  header { background:var(--brand); color:#fff; padding:14px 16px; }
+  header { background:var(--brand); color:#fff; padding:14px 16px; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+  header .jd { min-width:0; }
   header b { display:block; font-size:15px; letter-spacing:.2px; }
-  header span { font-size:13px; opacity:.9; }
+  header .jd span { font-size:13px; opacity:.9; }
+  .bhs { display:none; flex:none; border:1px solid rgba(255,255,255,.6); border-radius:8px; overflow:hidden; }
+  .bhs.siap { display:flex; }
+  .bhs button { font:inherit; font-size:13px; font-weight:700; line-height:1.2; padding:6px 11px; border:0; background:transparent; color:#fff; cursor:pointer; }
+  .bhs button[aria-pressed="true"] { background:#fff; color:var(--brand); }
+  .bhs button:focus-visible { outline:3px solid #f2b6c0; outline-offset:-3px; }
   main { max-width:640px; margin:0 auto; padding:16px 14px 48px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 16px; margin-bottom:14px; }
   h1 { font-size:20px; line-height:1.3; margin:0 0 10px; }
@@ -60,7 +66,7 @@
 </style>
 </head>
 <body>
-<header><b>PT Cengkareng Rezeki Abadi</b><span>Honda Cengkareng · Rekrutmen</span></header>
+<header><div class="jd"><b>PT Cengkareng Rezeki Abadi</b><span>Honda Cengkareng · Rekrutmen</span></div><div class="bhs" id="bhs" data-notrans="1" role="group" aria-label="Bahasa / Language"><button type="button" data-bhs="id" aria-pressed="true" aria-label="Bahasa Indonesia">ID</button><button type="button" data-bhs="en" aria-pressed="false" aria-label="English">EN</button></div></header>
 <main id="app"><div class="card pesan"><div class="ico" aria-hidden="true">⏳</div><p>Memuat…</p></div></main>
 <noscript>Halaman ini membutuhkan JavaScript. Aktifkan JavaScript di browser Anda, lalu muat ulang.</noscript>
 
@@ -116,7 +122,7 @@ function tampilDaftar() {
     daftar.forEach(function (d) {
       var b = el('button', { type: 'button', text: 'Lamar', 'aria-label': 'Lamar posisi ' + d.posisi });
       b.addEventListener('click', function () { pilihPosisi(d.token); });
-      kartu.appendChild(el('div', { 'class': 'pos' }, [el('b', { text: d.posisi }), b]));
+      kartu.appendChild(el('div', { 'class': 'pos' }, [el('b', { text: d.posisi, 'data-notrans': '1' }), b]));
     });
     app.appendChild(kartu);
   }, function (m) { pesan('⚠️', 'Halaman belum bisa dibuka', m); });
@@ -132,8 +138,8 @@ function tampilForm(d) {
   if (!d.buka) { pesan('🔒', 'Lowongan ditutup', d.pesan || 'Lowongan ini sudah ditutup. Terima kasih atas minat Anda.'); return; }
   app.innerHTML = '';
   if (DARI_DAFTAR) { var kb = el('button', { type: 'button', 'class': 'balik', text: '‹ Kembali ke daftar posisi' }); kb.addEventListener('click', tampilDaftar); app.appendChild(kb); }
-  var intro = el('div', { 'class': 'card intro' }, [el('h1', { text: 'Lamaran: ' + d.posisi })]);
-  String(d.teks || '').split(/\n+/).forEach(function (p) { if (p.trim()) intro.appendChild(el('p', { text: p.trim() })); });
+  var intro = el('div', { 'class': 'card intro' }, [el('h1', {}, ['Lamaran: ', el('span', { text: d.posisi, 'data-notrans': '1' })])]);
+  String(d.teks || '').split(/\n+/).forEach(function (p) { if (p.trim()) intro.appendChild(el('p', { text: p.trim(), 'data-notrans': '1' })); });
   app.appendChild(intro);
 
   var form = el('form', { id: 'frm', novalidate: 'novalidate', autocomplete: 'on' });
@@ -156,7 +162,7 @@ function tampilForm(d) {
   // CV
   var cv = el('div', { 'class': 'card' });
   var fin = el('input', { type: 'file', id: 'cv', accept: 'application/pdf,.pdf' });
-  var nm = el('div', { 'class': 'nm', id: 'cvNama' });
+  var nm = el('div', { 'class': 'nm', id: 'cvNama', 'data-notrans': '1' });
   fin.addEventListener('change', pilihCv);
   cv.appendChild(kolom('Unggah CV', true, 'Format PDF, maksimal ' + d.maksMB + ' MB.', el('div', { 'class': 'file' }, [fin, nm])));
   form.appendChild(cv);
@@ -188,7 +194,7 @@ function kolom(judul, wajib, petunjuk, input) {
 
 function pertanyaan(q, i) {
   var w = el('div', { 'class': 'f', 'data-q': q.id });
-  w.appendChild(el('div', { 'class': 'qt' }, [(i + 1) + '. ' + q.pertanyaan, q.wajib === false || String(q.wajib).toLowerCase() === 'tidak' ? null : el('span', { 'class': 'req', text: ' *' })]));
+  w.appendChild(el('div', { 'class': 'qt' }, [(i + 1) + '. ', el('span', { text: q.pertanyaan, 'data-notrans': '1' }), q.wajib === false || String(q.wajib).toLowerCase() === 'tidak' ? null : el('span', { 'class': 'req', text: ' *' })]));
   var j = q.jenis, kotak;
   if (j === 'Teks singkat') {
     kotak = el('input', { type: 'text', maxlength: '200', 'data-in': '1' });
@@ -205,7 +211,7 @@ function pertanyaan(q, i) {
     kotak = el('div', {});
     daftar.forEach(function (o) {
       var inp = el('input', { type: ganda ? 'checkbox' : 'radio', name: nama, value: o, 'data-in': '1' });
-      kotak.appendChild(el('label', { 'class': 'opt' }, [inp, el('span', { text: o })]));
+      kotak.appendChild(el('label', { 'class': 'opt' }, [inp, j === 'Ya/Tidak' ? el('span', { text: o }) : el('span', { text: o, 'data-notrans': '1' })]));
     });
   } else if (j === 'Riwayat Kerja') {
     kotak = riwayatKerja();
@@ -232,7 +238,7 @@ function riwayatKerja() {
   for (var i = 0; i < 3; i++) (function (i) {
     var b = el('div', { 'class': 'rk', 'data-rkb': String(i) });
     if (i > 0) b.style.display = 'none';
-    b.appendChild(el('h3', { text: (i + 1) + '. ' + judul[i] }));
+    b.appendChild(el('h3', {}, [(i + 1) + '. ', el('span', { text: judul[i] })]));
     var alasan = rkSelect(RK_ALASAN), selesai = el('input', { type: 'month' });
     alasan.addEventListener('change', function () { var n = alasan.value === 'N'; selesai.disabled = n; if (n) selesai.value = ''; });
     b.appendChild(rkIsi('perusahaan', 'Nama perusahaan', el('input', { type: 'text', maxlength: '80' })));
@@ -321,6 +327,256 @@ function kirim() {
     tampilGalat(m);
   });
 }
+</script>
+<script>
+// ==== BAHASA-AWAL ====
+// Tombol ID/EN di pojok kanan atas. Hanya teks tetap halaman (judul, tombol, label isian, petunjuk, pesan galat/sukses)
+// yang berganti. Nama posisi, teks pembuka, pertanyaan, dan pilihan jawaban dari HR TIDAK diterjemahkan (ditandai data-notrans),
+// supaya semua pelamar menjawab pertanyaan yang sama persis. Nilai isian yang dikirim ke server tidak pernah berubah.
+// Skrip ini terpisah dari skrip utama: bila gagal, halaman tetap berbahasa Indonesia dan tombol tidak muncul.
+(function () {
+  try {
+    if (typeof WeakMap !== 'function' || typeof MutationObserver !== 'function' || !document.createTreeWalker) return;
+    var KUNCI = 'cra_bhs_pelamar';
+    var has = Object.prototype.hasOwnProperty;
+    // Kamus: teks Indonesia persis → Inggris. Tambah baris baru di sini bila ada teks tetap baru.
+    var K = {
+      'Rekrutmen — PT Cengkareng Rezeki Abadi': 'Recruitment — PT Cengkareng Rezeki Abadi',
+      'Honda Cengkareng · Rekrutmen': 'Honda Cengkareng · Recruitment',
+      'Memuat…': 'Loading…',
+      'Memuat posisi yang dibuka…': 'Loading open positions…',
+      'Memuat formulir…': 'Loading the form…',
+      'Lowongan yang sedang dibuka': 'Current job openings',
+      'Pilih posisi yang ingin Anda lamar. Anda akan diminta menjawab beberapa pertanyaan, lalu mengunggah CV.': 'Choose the position you want to apply for. You will be asked to answer a few questions, then upload your CV.',
+      'Saat ini belum ada lowongan yang dibuka. Terima kasih atas minat Anda bergabung dengan PT Cengkareng Rezeki Abadi.': 'There are no open positions at the moment. Thank you for your interest in joining PT Cengkareng Rezeki Abadi.',
+      'Lamar': 'Apply',
+      'Halaman belum bisa dibuka': 'The page cannot be opened yet',
+      'Formulir belum bisa dibuka': 'The form cannot be opened yet',
+      'Lowongan ditutup': 'Position closed',
+      'Lowongan ini sudah ditutup. Terima kasih atas minat Anda.': 'This position has been closed. Thank you for your interest.',
+      'Lowongan ini sudah ditutup. Terima kasih atas minat Anda untuk bergabung dengan PT Cengkareng Rezeki Abadi.': 'This position has been closed. Thank you for your interest in joining PT Cengkareng Rezeki Abadi.',
+      '‹ Kembali ke daftar posisi': '‹ Back to the list of positions',
+      'Lamaran:': 'Application:',
+      'Nama lengkap': 'Full name',
+      'Sesuai KTP': 'As written on your KTP (Indonesian ID card)',
+      'Tanggal lahir': 'Date of birth',
+      'Nomor WhatsApp aktif': 'Active WhatsApp number',
+      'Contoh: 081234567890. Kami menghubungi lewat nomor ini.': 'Example: 081234567890. We will contact you through this number.',
+      'Unggah CV': 'Upload your CV',
+      'Saya menyatakan bahwa data yang saya isi benar, dan menyetujui PT Cengkareng Rezeki Abadi memproses data pribadi saya untuk keperluan seleksi karyawan.': 'I declare that the information I have provided is true, and I agree that PT Cengkareng Rezeki Abadi may process my personal data for employee selection purposes. (English translation for convenience; the Indonesian version applies.)',
+      'Jangan diisi': 'Do not fill in',
+      'Kirim Lamaran': 'Submit Application',
+      'Mengirim…': 'Sending…',
+      'Mengirim… mohon jangan tutup halaman ini.': 'Sending… please do not close this page.',
+      '(Jenis pertanyaan tidak didukung)': '(This question type is not supported)',
+      'Ya': 'Yes',
+      'Tidak': 'No',
+      'Pilih…': 'Select…',
+      'Pilihan saya sendiri': 'My own choice',
+      'Keputusan bersama': 'Mutual decision',
+      'Diberhentikan perusahaan': 'Terminated by the company',
+      'Masih bekerja di sana': 'Still working there',
+      'Lainnya': 'Other',
+      'Tidak bisa saya perkirakan': 'I cannot estimate',
+      '5 – Sangat Baik': '5 – Excellent',
+      '4 – Baik Sekali': '4 – Very Good',
+      '3 – Baik': '3 – Good',
+      '2 – Cukup': '2 – Fair',
+      '1 – Kurang': '1 – Poor',
+      'Pekerjaan terakhir (atau yang sedang dijalani)': 'Most recent job (or current job)',
+      'Pekerjaan sebelumnya': 'Previous job',
+      'Pekerjaan sebelum itu': 'Job before that',
+      '+ Tambah pekerjaan sebelumnya': '+ Add a previous job',
+      'Isi gaji dalam rupiah per bulan, angka saja. Contoh: 4500000. Data gaji hanya dilihat tim HR.': 'Enter your salary in rupiah per month, numbers only. Example: 4500000. Salary data is seen only by the HR team.',
+      'Nama perusahaan': 'Company name',
+      'Posisi / jabatan': 'Position / job title',
+      'Nama dan jabatan atasan langsung': 'Name and job title of your direct supervisor',
+      'Tulis juga nomor yang bisa dihubungi bila ada. Contoh: Ibu Rina, Supervisor, 081234567890.': 'Also include a contact number if you have one. Example: Ibu Rina, Supervisor, 081234567890.',
+      'Mulai (bulan dan tahun)': 'Start (month and year)',
+      'Selesai (bulan dan tahun)': 'End (month and year)',
+      'Kosongkan bila masih bekerja di sana.': 'Leave blank if you still work there.',
+      'Alasan keluar': 'Reason for leaving',
+      'Jelaskan singkat alasan keluar': 'Briefly explain your reason for leaving',
+      'Wajib diisi bila memilih "Diberhentikan perusahaan" atau "Lainnya". Boleh dikosongkan untuk pilihan lain.': 'Required if you choose "Terminated by the company" or "Other". May be left blank for other choices.',
+      'Gaji awal (Rp per bulan)': 'Starting salary (Rp per month)',
+      'Gaji terakhir (Rp per bulan)': 'Last salary (Rp per month)',
+      'Menurut Anda, bagaimana atasan di sana menilai kinerja Anda?': 'In your opinion, how would your supervisor there rate your performance?',
+      'Perkiraan Anda saja. Tim kami mungkin menghubungi atasan tersebut.': 'Your own estimate is fine. Our team may contact that supervisor.',
+      'Menurut tebakan Anda, apa yang akan atasan tersebut sebut sebagai kekuatan Anda?': 'Your best guess: what would that supervisor say are your strengths?',
+      'Boleh dikosongkan. Tim kami mungkin mencocokkannya dengan atasan tersebut.': 'May be left blank. Our team may compare it with what that supervisor says.',
+      'Menurut tebakan Anda, apa yang akan atasan tersebut sebut sebagai kelemahan Anda?': 'Your best guess: what would that supervisor say are your weaknesses?',
+      'Jawab jujur; setiap orang punya kelemahan. Boleh dikosongkan.': 'Please answer honestly; everyone has weaknesses. May be left blank.',
+      // Pesan dari halaman
+      'CV harus berupa file PDF.': 'Your CV must be a PDF file.',
+      'File CV tidak bisa dibaca. Coba pilih ulang.': 'The CV file could not be read. Please select it again.',
+      'Isi nama lengkap Anda.': 'Enter your full name.',
+      'Isi tanggal lahir Anda.': 'Enter your date of birth.',
+      'Isi nomor WhatsApp yang benar. Contoh: 081234567890': 'Enter a valid WhatsApp number. Example: 081234567890',
+      'CV sedang dibaca. Tunggu sebentar lalu tekan Kirim lagi.': 'Your CV is still being read. Please wait a moment, then press Submit again.',
+      'Unggah CV Anda (PDF).': 'Upload your CV (PDF).',
+      'Centang pernyataan persetujuan terlebih dahulu.': 'Please tick the consent statement first.',
+      'Terima kasih': 'Thank you',
+      'Lamaran Anda sudah kami terima. Tim HR akan menghubungi Anda lewat WhatsApp bila Anda lolos ke tahap seleksi berikutnya. Anda boleh menutup halaman ini.': 'We have received your application. The HR team will contact you via WhatsApp if you pass to the next selection stage. You may close this page.',
+      'Lihat posisi lain': 'See other positions',
+      'Tidak bisa terhubung ke server. Periksa sinyal internet Anda, lalu coba lagi.': 'Cannot connect to the server. Check your internet connection, then try again.',
+      'Terjadi gangguan. Coba lagi.': 'Something went wrong. Please try again.',
+      // Pesan dari server
+      'Permintaan tidak dikenal. Muat ulang halaman, lalu coba lagi.': 'Unrecognized request. Reload the page, then try again.',
+      'Permintaan tidak dapat dibaca. Muat ulang halaman, lalu coba lagi.': 'The request could not be read. Reload the page, then try again.',
+      'Terjadi gangguan di server. Mohon coba lagi beberapa saat lagi.': 'A server error occurred. Please try again in a little while.',
+      'Link tidak valid. Mintalah link terbaru dari HR PT Cengkareng Rezeki Abadi.': 'Invalid link. Please ask HR at PT Cengkareng Rezeki Abadi for the latest link.',
+      'Mohon periksa kembali isian Anda, lalu kirim lagi.': 'Please review your entries, then submit again.',
+      'Halaman ini sudah terlalu lama terbuka. Muat ulang halaman, lalu isi kembali.': 'This page has been open for too long. Reload the page, then fill it in again.',
+      'Sedang banyak pelamar yang mengirim. Mohon coba lagi dalam beberapa menit.': 'Many applicants are submitting right now. Please try again in a few minutes.',
+      'Centang pernyataan persetujuan data pribadi terlebih dahulu.': 'Please tick the personal data consent statement first.',
+      'Isi nama lengkap Anda dengan benar.': 'Enter your full name correctly.',
+      'Tanggal lahir tidak wajar. Periksa kembali tanggal dan tahun lahir Anda.': 'The date of birth looks incorrect. Please check the day and year again.',
+      'Nomor WhatsApp tidak valid. Contoh: 081234567890': 'Invalid WhatsApp number. Example: 081234567890',
+      'Jawaban terlalu panjang. Persingkat jawaban Anda.': 'Your answers are too long. Please shorten them.',
+      'File CV tidak terbaca. Coba unggah ulang.': 'The CV file could not be read. Please upload it again.',
+      'File CV kosong.': 'The CV file is empty.',
+      'File CV bukan PDF yang valid.': 'The CV file is not a valid PDF.',
+      'Nomor WhatsApp ini sudah pernah dipakai melamar posisi ini. Satu nomor hanya bisa mengirim satu kali.': 'This WhatsApp number has already been used to apply for this position. Each number can submit only once.',
+      'Pertanyaan ini wajib diisi.': 'This question is required.',
+      'Pilih salah satu jawaban yang tersedia.': 'Choose one of the available answers.',
+      'Pilih jawaban yang tersedia.': 'Choose from the available answers.',
+      'Isi dengan angka.': 'Enter a number.',
+      'Pilih Ya atau Tidak.': 'Choose Yes or No.',
+      'Isi tanggal yang benar.': 'Enter a valid date.',
+      'Jenis pertanyaan tidak didukung.': 'This question type is not supported.',
+      'Isi maksimal 3 pekerjaan.': 'Enter a maximum of 3 jobs.',
+      'Isian riwayat kerja tidak terbaca. Muat ulang halaman lalu isi kembali.': 'Your work history entries could not be read. Reload the page, then fill them in again.',
+      'isi nama perusahaan (2 sampai 80 karakter).': 'Enter the company name (2 to 80 characters).',
+      'isi posisi atau jabatan (2 sampai 80 karakter).': 'Enter the position or job title (2 to 80 characters).',
+      'isi nama dan jabatan atasan langsung (3 sampai 120 karakter), beserta nomor yang bisa dihubungi bila ada.': 'Enter the name and job title of your direct supervisor (3 to 120 characters), along with a contact number if you have one.',
+      'isi bulan dan tahun mulai bekerja.': 'Enter the month and year you started working.',
+      'pilih alasan keluar. Bila masih bekerja di sana, pilih "Masih bekerja".': 'Choose a reason for leaving. If you still work there, choose "Still working there".',
+      'bulan selesai dikosongkan bila masih bekerja di sana.': 'Leave the end month blank if you still work there.',
+      'isi bulan dan tahun selesai bekerja.': 'Enter the month and year you stopped working.',
+      'bulan selesai tidak boleh sebelum bulan mulai.': 'The end month cannot be before the start month.',
+      'isi gaji awal dalam rupiah per bulan, contoh 4500000.': 'Enter your starting salary in rupiah per month, for example 4500000.',
+      'isi gaji terakhir dalam rupiah per bulan, contoh 5500000.': 'Enter your last salary in rupiah per month, for example 5500000.',
+      'penilaian atasan harus 1 sampai 5, atau dikosongkan bila tidak bisa diperkirakan.': 'The supervisor rating must be 1 to 5, or left blank if you cannot estimate it.'
+    };
+    var ANGKA = '(\\d+(?:[.,]\\d+)?)';
+    var P = [
+      [/^Lamar posisi ([\s\S]+)$/, function (m) { return 'Apply for ' + m[1]; }],
+      [new RegExp('^Format PDF, maksimal ' + ANGKA + ' MB\\.$'), function (m) { return 'PDF format, maximum ' + m[1] + ' MB.'; }],
+      [new RegExp('^Ukuran CV ' + ANGKA + ' MB, melebihi batas ' + ANGKA + ' MB\\. Perkecil ukuran PDF Anda\\.$'), function (m) { return 'Your CV is ' + m[1] + ' MB, which is over the ' + m[2] + ' MB limit. Please reduce the size of your PDF.'; }],
+      [new RegExp('^Ukuran CV melebihi ' + ANGKA + ' MB\\. Perkecil ukuran PDF Anda\\.$'), function (m) { return 'Your CV is over the ' + m[1] + ' MB limit. Please reduce the size of your PDF.'; }],
+      [/^Pertanyaan nomor (\d+) wajib diisi\.$/, function (m) { return 'Question number ' + m[1] + ' is required.'; }],
+      [/^Pertanyaan (\d+): ([\s\S]+)$/, function (m) { return 'Question ' + m[1] + ': ' + lain(m[2]); }],
+      [/^Pekerjaan (\d+): ([\s\S]+)$/, function (m) { return 'Job ' + m[1] + ': ' + lain(m[2]); }],
+      [/^Jawaban terlalu panjang \(maksimal (\d+) karakter\)\.$/, function (m) { return 'The answer is too long (maximum ' + m[1] + ' characters).'; }],
+      [/^jelaskan singkat alasan keluar \(minimal 5 karakter\), karena Anda memilih "([^"]+)"\.$/, function (m) { return 'Briefly explain your reason for leaving (at least 5 characters), because you chose "' + lain(m[1]) + '".'; }],
+      [/^(penjelasan alasan keluar|kekuatan|kelemahan) terlalu panjang \(maksimal (\d+) karakter\)\.$/, function (m) { return 'The ' + BEBAS[m[1]] + ' is too long (maximum ' + m[2] + ' characters).'; }],
+      [/^(penjelasan alasan keluar|kekuatan|kelemahan) memuat karakter yang tidak diperbolehkan \(< atau >\)\.$/, function (m) { return 'The ' + BEBAS[m[1]] + ' contains characters that are not allowed (< or >).'; }]
+    ];
+    var BEBAS = { 'penjelasan alasan keluar': 'explanation of your reason for leaving', 'kekuatan': 'strengths answer', 'kelemahan': 'weaknesses answer' };
+    var ATR = ['aria-label', 'title', 'placeholder', 'alt'];
+
+    function inti(s) {
+      if (has.call(K, s)) return K[s];
+      for (var i = 0; i < P.length; i++) { var m = P[i][0].exec(s); if (m) return P[i][1](m); }
+      return undefined;
+    }
+    function lain(s) { var h = inti(s); return h === undefined ? s : h; }     // bagian dalam pesan: bila tidak dikenal, biarkan
+    function tr(s) {
+      s = String(s);
+      var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s);
+      if (!m[2]) return s;
+      var h = inti(m[2]);
+      return h === undefined ? s : m[1] + h + m[3];
+    }
+
+    var aktif = 'id', asliT = new WeakMap(), asliA = new WeakMap(), judulId = document.title;
+    function dikecualikan(n) {
+      for (var e = n.nodeType === 1 ? n : n.parentNode; e && e.nodeType === 1; e = e.parentNode) {
+        var t = e.tagName;
+        if (t === 'SCRIPT' || t === 'STYLE' || t === 'TEXTAREA' || t === 'NOSCRIPT') return true;
+        if (e.hasAttribute('data-notrans')) return true;
+      }
+      return false;
+    }
+    function teksEn(n) {
+      var r = asliT.get(n);
+      if (r && n.nodeValue === r.en) return;
+      if (dikecualikan(n)) return;
+      var id = n.nodeValue, en = tr(id);
+      if (en !== id) { asliT.set(n, { id: id, en: en }); n.nodeValue = en; }
+    }
+    function atrEn(e) {
+      if (dikecualikan(e)) return;
+      var rec = asliA.get(e);
+      for (var i = 0; i < ATR.length; i++) {
+        var a = ATR[i];
+        if (!e.hasAttribute(a)) continue;
+        var v = e.getAttribute(a);
+        if (rec && rec[a] && rec[a].en === v) continue;
+        var en = tr(v);
+        if (en !== v) { rec = rec || {}; rec[a] = { id: v, en: en }; asliA.set(e, rec); e.setAttribute(a, en); }
+      }
+    }
+    function teksId(n) { var r = asliT.get(n); if (r && n.nodeValue === r.en) n.nodeValue = r.id; }
+    function atrId(e) {
+      var rec = asliA.get(e); if (!rec) return;
+      for (var i = 0; i < ATR.length; i++) { var x = rec[ATR[i]]; if (x && e.getAttribute(ATR[i]) === x.en) e.setAttribute(ATR[i], x.id); }
+    }
+    function jelajah(akar, fT, fA) {
+      if (akar.nodeType === 3) { fT(akar); return; }
+      if (akar.nodeType !== 1) return;
+      fA(akar);
+      var w = document.createTreeWalker(akar, 5, null, false), n;
+      while ((n = w.nextNode())) { if (n.nodeType === 3) fT(n); else fA(n); }
+    }
+
+    var bhs = document.getElementById('bhs');
+    var opsi = { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATR };
+    var obs = new MutationObserver(function (daftar) {
+      if (aktif !== 'en') return;
+      daftar.forEach(function (m) {
+        if (m.type === 'childList') { for (var i = 0; i < m.addedNodes.length; i++) jelajah(m.addedNodes[i], teksEn, atrEn); }
+        else if (m.type === 'characterData') { if (m.target.nodeType === 3) teksEn(m.target); }
+        else if (m.type === 'attributes') { atrEn(m.target); }
+      });
+      obs.takeRecords();      // buang catatan perubahan yang kita buat sendiri
+    });
+
+    function atur(b, simpan) {
+      b = b === 'en' ? 'en' : 'id';
+      if (b !== aktif) {
+        if (b === 'en') {
+          aktif = 'en';
+          jelajah(document.body, teksEn, atrEn);
+          document.title = tr(judulId);
+          obs.observe(document.body, opsi);
+        } else {
+          obs.disconnect(); obs.takeRecords();
+          aktif = 'id';
+          jelajah(document.body, teksId, atrId);
+          document.title = judulId;
+        }
+        document.documentElement.setAttribute('lang', b);
+      }
+      if (bhs) Array.prototype.forEach.call(bhs.querySelectorAll('button[data-bhs]'), function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-bhs') === b ? 'true' : 'false'); });
+      if (simpan) { try { localStorage.setItem(KUNCI, b); } catch (e) { /* penyimpanan diblokir: abaikan */ } }
+    }
+
+    var awal = 'id', dariAlamat = /[?&]bhs=(id|en)(?:&|$)/.exec(location.search || '');
+    if (dariAlamat) awal = dariAlamat[1];
+    else { try { awal = localStorage.getItem(KUNCI) === 'en' ? 'en' : 'id'; } catch (e) { awal = 'id'; } }
+    if (bhs) {
+      bhs.addEventListener('click', function (ev) {
+        var t = ev.target; while (t && t !== bhs && !(t.getAttribute && t.getAttribute('data-bhs'))) t = t.parentNode;
+        if (t && t !== bhs) atur(t.getAttribute('data-bhs'), true);
+      });
+      bhs.className += ' siap';
+    }
+    atur(awal, !!dariAlamat);
+    window.BHS_PELAMAR = { tr: tr, atur: atur, aktif: function () { return aktif; } };
+  } catch (e) { /* halaman tetap berbahasa Indonesia */ }
+})();
+// ==== BAHASA-AKHIR ====
 </script>
 </body>
 </html>
